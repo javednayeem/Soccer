@@ -111,6 +111,7 @@ Route::group(['middleware'=> ['auth']],function ()  {
     Route::post('/add/match', 'MatchController@addMatch')->name('admin.add.match');
     Route::post('/edit/match', 'MatchController@editMatch')->name('admin.edit.match');
     Route::post('/delete/match', 'MatchController@deleteMatch')->name('admin.delete.match');
+    Route::post('/notify/matches', 'MatchController@notifyMatches')->name('admin.notify.matches');
 
 
 

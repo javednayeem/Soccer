@@ -265,6 +265,8 @@ $(document).ready(function() {
         var home_team_score = $('#edit_home_team_score').val();
         var away_team_score = $('#edit_away_team_score').val();
         var match_week = $('#edit_match_week').val();
+        var notify_managers = $('#notify_managers').is(':checked') ? 1 : 0;
+        var manager_note = $.trim($('#manager_note').val());
 
         if (league_id != "" && home_team_id != "" && away_team_id != "" && match_date != "" && match_time != "" && venue != "" && status != "") {
 
@@ -291,11 +293,21 @@ $(document).ready(function() {
                     home_team_score: home_team_score,
                     away_team_score: away_team_score,
                     match_week: match_week,
+                    notify_managers: notify_managers,
+                    manager_note: manager_note,
                     "_token": $('#token').val()
                 },
                 success: function (response) {
-                    showSuccessNotification('Match Updated Successfully!');
                     $('#edit_match_modal').modal('hide');
+
+                    if (notify_managers && response.mail) {
+                        // Leave the page up a little longer so the email result can be read
+                        showMailResultNotification(response.mail);
+                        setTimeout(reloadCurrentPage, 4500);
+                        return;
+                    }
+
+                    showSuccessNotification('Match Updated Successfully!');
                     reloadCurrentPage();
                 },
                 error: function (error) {
@@ -764,6 +776,39 @@ function showWarningNotification(message) {
         //textColor: '#eee',
         allowToastClose: false,
         hideAfter: 3000,
+        loader: true,
+        position: 'top-right',
+    });
+
+}
+
+
+// Toast for the outcome of a "notify managers" email (mail = {sent: [], failed: [], skipped: []} from the server)
+function showMailResultNotification(mail) {
+
+    var sent = mail.sent || [];
+    var failed = mail.failed || [];
+    var skipped = mail.skipped || [];
+
+    var escape = function (value) { return $('<div>').text(value).html(); };
+
+    var lines = ['Match updated.'];
+
+    lines.push(sent.length ? sent.length + (sent.length === 1 ? ' manager was' : ' managers were') + ' emailed.' : 'No manager emails were sent.');
+    if (failed.length) lines.push('Could not email: ' + escape(failed.join(', ')) + '.');
+    if (skipped.length) lines.push('No manager email on file for: ' + escape(skipped.join(', ')) + '.');
+
+    var allGood = sent.length > 0 && !failed.length && !skipped.length;
+
+    $.toast().reset('all');
+
+    $.toast({
+        heading: '<h5 class="text-white">' + (allGood ? 'Done!' : 'Updated, with a warning') + '</h5>',
+        text: '<h5 class="mt-2 text-white">' + lines.join('<br>') + '</h5>',
+        icon: allGood ? 'success' : 'warning',
+        showHideTransition: 'slide',
+        allowToastClose: false,
+        hideAfter: 4200,
         loader: true,
         position: 'top-right',
     });
