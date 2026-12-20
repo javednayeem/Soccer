@@ -16,14 +16,12 @@
                                     // Get players for both teams (you need to add this to your controller)
                                     $homeTeamPlayers = \App\Models\Player::where('team_id', $match->home_team_id)
                                         ->where('player_status', '1')
-                                        ->where('payment_status', '1')
                                         ->orderBy('position')
                                         ->orderBy('jersey_number')
                                         ->get();
 
                                     $awayTeamPlayers = \App\Models\Player::where('team_id', $match->away_team_id)
                                         ->where('player_status', '1')
-                                        ->where('payment_status', '1')
                                         ->orderBy('position')
                                         ->orderBy('jersey_number')
                                         ->get();
